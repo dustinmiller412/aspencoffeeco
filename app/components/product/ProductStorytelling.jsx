@@ -180,8 +180,10 @@ export default function ProductStorytelling({product, activeImage}) {
         </div>
 
         {/* RIGHT: Scroll steps */}
-        {/* lg:pb keeps the sticky image pinned until the last step's text reaches the top */}
-        <div className="space-y-14 md:space-y-16 lg:space-y-0 lg:pb-[calc(60vh-16rem)]">
+        {/* lg:pb keeps the sticky image pinned until the last step's text reaches its top.
+            Unpins with text top at 7rem - h/2 (h = last text height), so never early.
+            ponytail: overshoots by h/2; measure h in JS if long final steps feel off. */}
+        <div className="space-y-14 md:space-y-16 lg:space-y-0 lg:pb-[calc(60vh-8rem)]">
           {steps.map((step, index) => {
             const isActive = activeStepId === step.id;
 
