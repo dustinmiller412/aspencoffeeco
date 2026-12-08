@@ -69,7 +69,9 @@ function getStorySteps(product, activeImage) {
     },
   ];
 
-  return possibleSteps.filter((step) => hasValue(step.body));
+  return possibleSteps
+    .filter((step) => hasValue(step.body))
+    .map((step) => ({...step, hasOwnImage: step.image !== fallbackImage}));
 }
 
 function StorytellingVisual({step, topClassName = ''}) {
@@ -172,17 +174,16 @@ export default function ProductStorytelling({product, activeImage}) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20">
-        <div className="sticky top-24 z-20 mb-2 h-[42svh] max-h-[32rem] min-h-[20rem] bg-paper lg:hidden">
-          <StorytellingVisual step={activeStep} topClassName="h-full" />
-        </div>
-
         {/* LEFT: Sticky visual panel */}
         <div className="hidden lg:block lg:sticky lg:top-28 lg:h-[calc(100vh-8rem)]">
           <StorytellingVisual step={activeStep} topClassName="h-full" />
         </div>
 
         {/* RIGHT: Scroll steps */}
-        <div className="space-y-10 md:space-y-12 lg:space-y-0">
+        {/* lg:pb keeps the sticky image pinned until the last step's text reaches its top.
+            Unpins with text top at 7rem - h/2 (h = last text height), so never early.
+            ponytail: overshoots by h/2; measure h in JS if long final steps feel off. */}
+        <div className="space-y-14 md:space-y-16 lg:space-y-0 lg:pb-[calc(60vh-8rem)]">
           {steps.map((step, index) => {
             const isActive = activeStepId === step.id;
 
@@ -193,9 +194,20 @@ export default function ProductStorytelling({product, activeImage}) {
                 ref={(element) => {
                   stepRefs.current[index] = element;
                 }}
-                className="min-h-[46vh] md:min-h-[52vh] lg:min-h-[80vh] flex items-center"
+                className="lg:flex lg:min-h-[80vh] lg:items-center"
               >
                 <div className="max-w-xl">
+                  {step.hasOwnImage && step.image?.url ? (
+                    <div className="block-card mb-6 overflow-hidden lg:hidden">
+                      <img
+                        src={step.image.url}
+                        alt={step.image.altText || step.title}
+                        loading="lazy"
+                        className="aspect-[4/3] w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+
                   <p className="eyebrow mb-4 inline-flex items-center gap-3">
                     <span
                       className={`inline-flex h-9 w-9 items-center justify-center border-2 border-ink font-display text-sm transition-colors ${
@@ -209,7 +221,7 @@ export default function ProductStorytelling({product, activeImage}) {
 
                   <h3
                     className={`text-4xl transition-opacity duration-300 md:text-5xl ${
-                      isActive ? 'opacity-100' : 'opacity-60'
+                      isActive ? '' : 'lg:opacity-60'
                     }`}
                   >
                     {step.title}
@@ -217,7 +229,7 @@ export default function ProductStorytelling({product, activeImage}) {
 
                   <p
                     className={`mt-5 text-base md:text-lg leading-relaxed whitespace-pre-line transition-opacity duration-300 ${
-                      isActive ? 'opacity-100' : 'opacity-65'
+                      isActive ? '' : 'lg:opacity-65'
                     }`}
                   >
                     {step.body}
